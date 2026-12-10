@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Users,
   ShoppingCart,
-  Wallet,
   Sparkles,
   UsersRound,
   Boxes,
@@ -17,29 +16,76 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
-const NAV_ITEMS = [
+type LeafItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+};
+
+type GroupItem = {
+  label: string;
+  icon: typeof LayoutDashboard;
+  children: { href: string; label: string }[];
+};
+
+const NAV_ITEMS: (LeafItem | GroupItem)[] = [
   { href: "/admin/dashboard", label: "Inicio", icon: LayoutDashboard },
   { href: "/admin/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/admin/clientes", label: "Clientes", icon: Users },
-  { href: "/admin/ventas", label: "Ventas", icon: ShoppingCart },
-  { href: "/admin/caja", label: "Caja", icon: Wallet },
-  { href: "/admin/servicios", label: "Servicios", icon: Sparkles },
+  {
+    label: "Ventas",
+    icon: ShoppingCart,
+    children: [
+      { href: "/admin/ventas", label: "Ventas" },
+      { href: "/admin/caja", label: "Caja" },
+    ],
+  },
+  {
+    label: "Servicios",
+    icon: Sparkles,
+    children: [
+      { href: "/admin/servicios", label: "Catálogo" },
+      { href: "/admin/servicios/recursos", label: "Recursos" },
+    ],
+  },
   { href: "/admin/equipo", label: "Equipo", icon: UsersRound },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
   { href: "/admin/marketing", label: "Marketing", icon: Megaphone },
   { href: "/admin/informes", label: "Informes", icon: BarChart3 },
-  { href: "/admin/configuracion", label: "Configuración", icon: Settings },
-] as const;
+  {
+    label: "Configuración",
+    icon: Settings,
+    children: [
+      { href: "/admin/configuracion/establecimientos", label: "Establecimientos" },
+      { href: "/admin/configuracion/roles", label: "Roles y permisos" },
+      { href: "/admin/configuracion/usuarias", label: "Usuarias" },
+      { href: "/admin/configuracion/empresa", label: "Empresa" },
+    ],
+  },
+];
+
+function isGroup(item: LeafItem | GroupItem): item is GroupItem {
+  return "children" in item;
+}
 
 export function SidebarNav({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
 
   return (
     <nav className={cn("flex h-full flex-col gap-1.5", collapsed ? "items-center px-3 py-4" : "p-4")}>
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
-        const linkClassName = cn(
+      {NAV_ITEMS.map((item) => {
+        const active = isGroup(item)
+          ? item.children.some((c) => pathname === c.href || pathname.startsWith(`${c.href}/`))
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const Icon = item.icon;
+        const itemClassName = cn(
           "flex items-center rounded-xl font-medium transition-colors",
           collapsed ? "size-12 justify-center" : "gap-3 px-3 py-2.5 text-sm",
           active
@@ -47,22 +93,48 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
             : "text-sidebar-dark-foreground hover:bg-sidebar-dark-hover hover:text-white",
         );
 
+        if (isGroup(item)) {
+          return (
+            <DropdownMenu key={item.label}>
+              <DropdownMenuTrigger className={itemClassName}>
+                <Icon className={collapsed ? "size-6 shrink-0" : "size-5 shrink-0"} strokeWidth={1.75} />
+                {!collapsed && item.label}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" sideOffset={8} align="start" className="w-48">
+                <p className="px-1.5 py-1 text-xs font-medium text-muted-foreground">{item.label}</p>
+                {item.children.map((child) => {
+                  const childActive = pathname === child.href || pathname.startsWith(`${child.href}/`);
+                  return (
+                    <DropdownMenuItem
+                      key={child.href}
+                      render={<Link href={child.href} />}
+                      className={childActive ? "bg-accent text-accent-foreground" : undefined}
+                    >
+                      {child.label}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        }
+
         if (!collapsed) {
           return (
-            <Link key={href} href={href} className={linkClassName}>
+            <Link key={item.href} href={item.href} className={itemClassName}>
               <Icon className="size-5 shrink-0" strokeWidth={1.75} />
-              {label}
+              {item.label}
             </Link>
           );
         }
 
         return (
-          <Tooltip key={href}>
-            <TooltipTrigger delay={0} render={<Link href={href} className={linkClassName} />}>
+          <Tooltip key={item.href}>
+            <TooltipTrigger delay={0} render={<Link href={item.href} className={itemClassName} />}>
               <Icon className="size-6 shrink-0" strokeWidth={1.75} />
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8}>
-              {label}
+              {item.label}
             </TooltipContent>
           </Tooltip>
         );

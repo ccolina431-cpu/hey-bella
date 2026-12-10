@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/layout/module-placeholder";
+import { redirect } from "next/navigation";
 
 export default function ConfiguracionPage() {
-  return <ModulePlaceholder title="Configuración" />;
+  redirect("/admin/configuracion/establecimientos");
 }
