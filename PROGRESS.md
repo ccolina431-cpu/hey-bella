@@ -31,8 +31,9 @@ Ambos bugs de login (grants + recursión RLS) se diagnosticaron con llamadas RES
 **Sigue pendiente:**
 
 1. Regenerar `src/types/database.ts` desde el esquema real ya aplicado (sustituir el tipo escrito a mano; por ahora se amplía módulo a módulo según se usa).
-2. Configurar en Equipo los horarios y servicios habilitados reales de cada trabajadora (`staff_services`/`staff_schedules` están vacías en la BD real): sin esto, ni la Agenda ni el portal público de reservas pueden ofrecer huecos.
-3. Definir con el usuario la siguiente prioridad: confirmación/modificación/cancelación de citas desde el portal, u otro módulo de Fase 1 pendiente (Inventario, Marketing, Informes, Configuración).
+2. Definir con el usuario la siguiente prioridad: confirmación/modificación/cancelación de citas desde el portal, u otro módulo de Fase 1 pendiente (Inventario, Marketing, Informes, Configuración).
+
+**`staff_services`/`staff_schedules` cargados con datos reales (no simulados):** extraídos con autorización explícita del usuario desde su cuenta real de Fresha — servicios habilitados por trabajadora (`Equipo → servicios`) y turnos reales de la semana del 7–13 dic. 2026 (`Equipo → Turnos programados`), usados como patrón recurrente por decisión explícita del usuario (los turnos de Fresha varían semana a semana; se eligió esta semana como base, a actualizar en Equipo si cambian). Auri Rodríguez (propietaria) no tenía turnos en Fresha ("Sin turnos") y, también por decisión del usuario, se dejó sin horario por ahora — no aparecerá con huecos disponibles hasta configurarlo. Dos familias de servicios que Fresha trata como uno solo pero el catálogo real de Heybella ya tenía partidas en variantes con precio propio (`Depilación Cera Medios Brazos`, `Depilación Cera Piernas`, `Color Completo`) se habilitaron en todas sus variantes para quien tuviera marcada la familia. Verificado en vivo: el portal público ya devuelve huecos reales para Manicura.
 
 ## Módulos — estado
 
