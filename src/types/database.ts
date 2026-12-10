@@ -320,6 +320,129 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["appointment_allocations"]["Row"]>;
         Relationships: [];
       };
+      sales: {
+        Row: {
+          id: string;
+          location_id: string;
+          customer_id: string | null;
+          appointment_id: string | null;
+          staff_id: string | null;
+          status: "open" | "completed" | "refunded" | "partially_refunded" | "cancelled";
+          subtotal: number;
+          discount_total: number;
+          tax_total: number;
+          tip_total: number;
+          total: number;
+          payment_status: "unpaid" | "partial" | "paid";
+          created_by: string | null;
+          created_at: string;
+          closed_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["sales"]["Row"]> & {
+          location_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["sales"]["Row"]>;
+        Relationships: [];
+      };
+      sale_items: {
+        Row: {
+          id: string;
+          sale_id: string;
+          item_type: "service" | "product" | "package";
+          reference_id: string | null;
+          description: string;
+          quantity: number;
+          unit_price: number;
+          vat_rate: number;
+          discount: number;
+          commission_staff_id: string | null;
+          total: number;
+        };
+        Insert: Partial<Database["public"]["Tables"]["sale_items"]["Row"]> & {
+          sale_id: string;
+          item_type: "service" | "product" | "package";
+          description: string;
+          quantity: number;
+          unit_price: number;
+          total: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["sale_items"]["Row"]>;
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          sale_id: string;
+          method: "cash" | "card" | "bizum" | "transfer" | "online";
+          amount: number;
+          status: "pending" | "completed" | "failed";
+          reference: string | null;
+          processed_at: string;
+          created_by: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["payments"]["Row"]> & {
+          sale_id: string;
+          method: "cash" | "card" | "bizum" | "transfer" | "online";
+          amount: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["payments"]["Row"]>;
+        Relationships: [];
+      };
+      cash_registers: {
+        Row: {
+          id: string;
+          location_id: string;
+          name: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["cash_registers"]["Row"]> & {
+          location_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["cash_registers"]["Row"]>;
+        Relationships: [];
+      };
+      cash_sessions: {
+        Row: {
+          id: string;
+          cash_register_id: string;
+          opened_by: string | null;
+          opened_at: string;
+          opening_balance: number;
+          closed_by: string | null;
+          closed_at: string | null;
+          closing_balance_declared: number | null;
+          closing_balance_expected: number | null;
+          difference: number | null;
+          status: "open" | "closed";
+          notes: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["cash_sessions"]["Row"]> & {
+          cash_register_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["cash_sessions"]["Row"]>;
+        Relationships: [];
+      };
+      cash_movements: {
+        Row: {
+          id: string;
+          cash_session_id: string;
+          type: "income" | "expense" | "withdrawal" | "sale_payment";
+          method: "cash" | "card" | "bizum" | "transfer" | "other";
+          amount: number;
+          concept: string;
+          reference_sale_id: string | null;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["cash_movements"]["Row"]> & {
+          cash_session_id: string;
+          type: "income" | "expense" | "withdrawal" | "sale_payment";
+          method: "cash" | "card" | "bizum" | "transfer" | "other";
+          amount: number;
+          concept: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["cash_movements"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

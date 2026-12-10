@@ -28,8 +28,8 @@ Plan de implementación por fases, tal como lo pide el encargo. El objetivo de l
 
 ## Fase 4 — Operación diaria (días 11–14)
 
-- [ ] TPV básico (cobro de citas, servicios y productos sueltos).
-- [ ] Caja básica (apertura, cierre, arqueo).
+- [x] TPV básico (cobro de citas y servicios sueltos; productos sueltos pendientes de que exista Inventario con datos reales).
+- [x] Caja básica (apertura, cierre, arqueo).
 - [ ] Informes básicos (ventas, citas, ocupación).
 - [ ] Asistente de importación inicial de clientas (Excel/CSV).
 - [ ] Pruebas de las 17 verificaciones obligatorias de la sección 28 del encargo.
