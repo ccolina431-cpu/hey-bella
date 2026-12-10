@@ -24,7 +24,7 @@ export function Topbar({
     .toUpperCase();
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-6">
+    <header className="flex h-16 items-center justify-between border-b border-border bg-card px-8">
       <LocationSwitcher locations={locations} activeLocationId={activeLocationId} />
       <div className="flex items-center gap-3">
         <div className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
@@ -32,7 +32,7 @@ export function Topbar({
         </div>
         <div className="text-right">
           <p className="text-sm font-medium leading-none">{userName}</p>
-          <p className="text-xs text-neutral-500">{roleName}</p>
+          <p className="text-xs text-muted-foreground">{roleName}</p>
         </div>
         <form action={signOut}>
           <Button type="submit" variant="ghost" size="icon" aria-label="Cerrar sesión">

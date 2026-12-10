@@ -16,6 +16,7 @@ import {
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const NAV_ITEMS = [
   { href: "/admin/dashboard", label: "Inicio", icon: LayoutDashboard },
@@ -31,27 +32,39 @@ const NAV_ITEMS = [
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ] as const;
 
-export function SidebarNav() {
+export function SidebarNav({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex h-full flex-col gap-0.5 p-3">
+    <nav className={cn("flex h-full flex-col gap-1.5", collapsed ? "items-center px-3 py-4" : "p-4")}>
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
+        const linkClassName = cn(
+          "flex items-center rounded-xl font-medium transition-colors",
+          collapsed ? "size-12 justify-center" : "gap-3 px-3 py-2.5 text-sm",
+          active
+            ? "bg-primary text-primary-foreground shadow-[0_2px_8px_-2px_rgba(0,0,0,0.3)]"
+            : "text-sidebar-dark-foreground hover:bg-sidebar-dark-hover hover:text-white",
+        );
+
+        if (!collapsed) {
+          return (
+            <Link key={href} href={href} className={linkClassName}>
+              <Icon className="size-5 shrink-0" strokeWidth={1.75} />
+              {label}
+            </Link>
+          );
+        }
+
         return (
-          <Link
-            key={href}
-            href={href}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-sidebar-dark-foreground hover:bg-sidebar-dark-hover hover:text-white",
-            )}
-          >
-            <Icon className="h-4 w-4 shrink-0" />
-            {label}
-          </Link>
+          <Tooltip key={href}>
+            <TooltipTrigger render={<Link href={href} className={linkClassName} />}>
+              <Icon className="size-6 shrink-0" strokeWidth={1.75} />
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={8}>
+              {label}
+            </TooltipContent>
+          </Tooltip>
         );
       })}
     </nav>

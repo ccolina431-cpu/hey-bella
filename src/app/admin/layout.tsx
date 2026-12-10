@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SidebarShell } from "@/components/layout/sidebar-shell";
 import { Topbar } from "@/components/layout/topbar";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { getActiveLocationPreference, ALL_LOCATIONS } from "@/lib/location-context";
@@ -19,13 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const activeLocationId = await getActiveLocationPreference();
 
   return (
-    <div className="flex h-screen bg-neutral-50">
-      <aside className="w-60 shrink-0 border-r border-sidebar-dark-border bg-sidebar-dark">
-        <div className="flex h-16 items-center border-b border-sidebar-dark-border px-5">
-          <span className="font-heading text-lg tracking-tight text-white">Heybella</span>
-        </div>
-        <SidebarNav />
-      </aside>
+    <div className="flex h-screen bg-muted/40">
+      <SidebarShell />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar
           locations={locations ?? []}
@@ -33,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           userName={profile.fullName}
           roleName={profile.roleName}
         />
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-8">{children}</main>
       </div>
     </div>
   );
