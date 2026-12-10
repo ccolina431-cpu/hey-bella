@@ -31,7 +31,8 @@ Ambos bugs de login (grants + recursión RLS) se diagnosticaron con llamadas RES
 **Sigue pendiente:**
 
 1. Regenerar `src/types/database.ts` desde el esquema real ya aplicado (sustituir el tipo escrito a mano; por ahora se amplía módulo a módulo según se usa).
-2. Definir con el usuario la siguiente prioridad: Fase 3 (portal público de reservas) u otro módulo de Fase 1 pendiente (Inventario, Marketing, Informes, Configuración).
+2. Configurar en Equipo los horarios y servicios habilitados reales de cada trabajadora (`staff_services`/`staff_schedules` están vacías en la BD real): sin esto, ni la Agenda ni el portal público de reservas pueden ofrecer huecos.
+3. Definir con el usuario la siguiente prioridad: confirmación/modificación/cancelación de citas desde el portal, u otro módulo de Fase 1 pendiente (Inventario, Marketing, Informes, Configuración).
 
 ## Módulos — estado
 
@@ -55,7 +56,7 @@ Ambos bugs de login (grants + recursión RLS) se diagnosticaron con llamadas RES
 | Marketing | ⛔ No iniciado | Idem. |
 | Informes | ⛔ No iniciado | Idem. |
 | Configuración | ⛔ No iniciado | Idem. |
-| Portal público de reservas | ⛔ No iniciado | Fase 3. |
+| Portal público de reservas | ✅ Hecho y probado | `/reservar` (redirige al único establecimiento activo, o lista varios si hubiera más) y `/reservar/[establecimiento]` (slug real `auri-salon`): elegir servicio del catálogo real → elegir fecha (próximos 14 días) y hora (reutiliza el motor de disponibilidad existente) → datos de contacto → confirmación. Sin cuenta ni login, como estaba previsto. Nueva `POST /api/reservas` crea `customers` (o reutiliza por teléfono) + `appointments` (`status = pending`, `source = online`) + `appointment_services`, con la misma doble defensa anti-solape que Agenda (comprobación explícita + restricción `EXCLUDE` como última línea). Anti-bots: honeypot + tiempo mínimo de envío + límite de intentos por IP (ver SECURITY.md). `GET /api/availability` y `POST /api/reservas` pasan a usar la service role key (antes bloqueados por RLS para una visita sin sesión); se descubrió y corrigió un bug real de infraestructura: a `service_role` nunca se le habían concedido los `GRANT` de Postgres sobre las tablas (mismo problema que ya había pasado con `anon`/`authenticated` en la migración `0007`, documentado ahí) — nueva migración `0014_service_role_grants.sql`. También nueva `0013_public_booking_locations.sql` (política `public_read` en `locations`, igual que ya tenían `services`/`location_services`). Probado end-to-end contra la BD real: se configuró temporalmente un horario y un servicio habilitado para una trabajadora real, se completó una reserva real desde el navegador (cliente, cita y servicio de cita verificados por consulta directa), se comprobaron las tres protecciones anti-bots (honeypot ignorado, envío demasiado rápido rechazado, 6º intento en 10 min bloqueado con 429) y se eliminaron todos los datos de prueba (cita, clienta, horario y servicio temporales) al terminar. Pendiente para una siguiente iteración (Fase 3, ya listado en ROADMAP): confirmación/modificación/cancelación de citas desde el propio portal. Nota aparte, no de este módulo: ninguna trabajadora real tiene todavía `staff_services`/`staff_schedules` configurados en la BD real, así que hoy el portal (y la Agenda) no mostrarán huecos disponibles hasta que se complete esa configuración en Equipo. |
 | Integraciones (Stripe/Resend/WhatsApp/OpenAI) | ⛔ No iniciado | Interfaces previstas en ARCHITECTURE.md; sin credenciales ni activación. |
 | Datos de demostración | ⛔ No iniciado | Se generarán en `supabase/seed_demo.sql`, separados de las migraciones de esquema, una vez haya un proyecto donde probarlos. |
 

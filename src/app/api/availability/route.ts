@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-import { createClient } from "@/lib/supabase/server";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { localToUtcIso } from "@/lib/timezone";
 import { weekdayOf } from "@/lib/weekdays";
 import { computeAvailableSlots, type ScheduleWindow, type StaffAbsence, type StaffBooking } from "@/lib/availability";
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   }
   const { location_id, service_id, date, staff_id } = parsed.data;
 
-  const supabase = await createClient();
+  const supabase = createServiceRoleClient();
 
   const [{ data: location }, { data: service }, { data: locationService }] = await Promise.all([
     supabase.from("locations").select("id, timezone").eq("id", location_id).single(),
@@ -151,5 +151,5 @@ export async function GET(request: NextRequest) {
     resourceBookings,
   });
 
-  return NextResponse.json({ slots });
+  return NextResponse.json({ slots, staff });
 }

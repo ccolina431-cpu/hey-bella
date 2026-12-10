@@ -22,9 +22,9 @@ Plan de implementación por fases, tal como lo pide el encargo. El objetivo de l
 
 ## Fase 3 — Cara pública y visibilidad (días 8–10)
 
-- [ ] Portal público de reservas (`/reservar`, `/reservar/[establecimiento]`).
+- [x] Portal público de reservas (`/reservar`, `/reservar/[establecimiento]`).
 - [ ] Confirmaciones, modificación y cancelación de citas desde el portal.
-- [ ] Dashboard principal con indicadores reales.
+- [x] Dashboard principal con indicadores reales.
 
 ## Fase 4 — Operación diaria (días 11–14)
 
