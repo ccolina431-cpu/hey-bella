@@ -58,7 +58,7 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
 
         return (
           <Tooltip key={href}>
-            <TooltipTrigger render={<Link href={href} className={linkClassName} />}>
+            <TooltipTrigger delay={0} render={<Link href={href} className={linkClassName} />}>
               <Icon className="size-6 shrink-0" strokeWidth={1.75} />
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8}>
