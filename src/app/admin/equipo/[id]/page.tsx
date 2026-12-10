@@ -73,6 +73,13 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
   const locationNameById = new Map(locs.map((l) => [l.id, l.name]));
   const enabledServiceIds = (staffServices ?? []).map((s) => s.service_id);
 
+  const initials = staff.display_name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -80,11 +87,16 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
           <Button variant="ghost" size="icon-sm" nativeButton={false} render={<Link href="/admin/equipo" />}>
             <ArrowLeft className="size-4" />
           </Button>
-          <div className="flex items-center gap-2">
-            <span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: staff.calendar_color }} />
+          <div className="flex items-center gap-3">
+            <span
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+              style={{ backgroundColor: staff.calendar_color }}
+            >
+              {initials}
+            </span>
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">{staff.display_name}</h1>
-              <p className="text-sm text-neutral-500">{staff.position ?? "Sin puesto asignado"}</p>
+              <p className="text-sm text-muted-foreground">{staff.position ?? "Sin puesto asignado"}</p>
             </div>
             {!staff.is_active && <Badge variant="outline">Inactiva</Badge>}
           </div>
@@ -115,17 +127,17 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm font-medium text-neutral-500">Contacto</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Contacto</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm">
                 <p className="flex items-center gap-2">
-                  <Phone className="size-4 text-neutral-400" /> {staff.phone ?? "Sin teléfono"}
+                  <Phone className="size-4 text-muted-foreground" /> {staff.phone ?? "Sin teléfono"}
                 </p>
                 <p className="flex items-center gap-2">
-                  <Mail className="size-4 text-neutral-400" /> {staff.email ?? "Sin email"}
+                  <Mail className="size-4 text-muted-foreground" /> {staff.email ?? "Sin email"}
                 </p>
                 <p className="flex items-center gap-2">
-                  <Calendar className="size-4 text-neutral-400" />{" "}
+                  <Calendar className="size-4 text-muted-foreground" />{" "}
                   {staff.hire_date
                     ? `Alta el ${new Date(staff.hire_date).toLocaleDateString("es-ES")}`
                     : "Sin fecha de alta"}
@@ -135,7 +147,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm font-medium text-neutral-500">Establecimientos</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Establecimientos</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-1.5">
@@ -146,7 +158,7 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
                       </Badge>
                     ))
                   ) : (
-                    <p className="text-sm text-neutral-500">Sin establecimientos asignados.</p>
+                    <p className="text-sm text-muted-foreground">Sin establecimientos asignados.</p>
                   )}
                 </div>
               </CardContent>
@@ -158,86 +170,90 @@ export default async function StaffDetailPage({ params }: { params: Promise<{ id
           <div className="flex justify-end">
             <ScheduleFormDialog staffId={staff.id} locations={locs} />
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-white">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Día</TableHead>
-                  <TableHead>Horario</TableHead>
-                  <TableHead>Establecimiento</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(schedules ?? []).map((schedule) => (
-                  <TableRow key={schedule.id}>
-                    <TableCell>{WEEKDAYS.find((w) => w.value === schedule.weekday)?.label}</TableCell>
-                    <TableCell>
-                      {schedule.start_time.slice(0, 5)}–{schedule.end_time.slice(0, 5)}
-                    </TableCell>
-                    <TableCell>{locationNameById.get(schedule.location_id) ?? "—"}</TableCell>
-                    <TableCell className="text-right">
-                      <form action={deleteSchedule.bind(null, staff.id, schedule.id)}>
-                        <Button type="submit" variant="ghost" size="sm" className="text-destructive">
-                          Eliminar
-                        </Button>
-                      </form>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {(schedules ?? []).length === 0 && (
+          <Card>
+            <CardContent>
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={4} className="py-8 text-center text-neutral-500">
-                      Sin horarios definidos.
-                    </TableCell>
+                    <TableHead>Día</TableHead>
+                    <TableHead>Horario</TableHead>
+                    <TableHead>Establecimiento</TableHead>
+                    <TableHead></TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {(schedules ?? []).map((schedule) => (
+                    <TableRow key={schedule.id}>
+                      <TableCell>{WEEKDAYS.find((w) => w.value === schedule.weekday)?.label}</TableCell>
+                      <TableCell className="tabular-nums">
+                        {schedule.start_time.slice(0, 5)}–{schedule.end_time.slice(0, 5)}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{locationNameById.get(schedule.location_id) ?? "—"}</TableCell>
+                      <TableCell className="text-right">
+                        <form action={deleteSchedule.bind(null, staff.id, schedule.id)}>
+                          <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+                            Eliminar
+                          </Button>
+                        </form>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(schedules ?? []).length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
+                        Sin horarios definidos.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="ausencias" className="space-y-4 pt-4">
           <div className="flex justify-end">
             <AbsenceFormDialog staffId={staff.id} />
           </div>
-          <div className="rounded-xl border border-neutral-200 bg-white">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Desde</TableHead>
-                  <TableHead>Hasta</TableHead>
-                  <TableHead>Nota</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {(absences ?? []).map((absence) => (
-                  <TableRow key={absence.id}>
-                    <TableCell>{ABSENCE_TYPE_LABELS[absence.type] ?? absence.type}</TableCell>
-                    <TableCell>{utcIsoToLocalInput(absence.starts_at).replace("T", " ")}</TableCell>
-                    <TableCell>{utcIsoToLocalInput(absence.ends_at).replace("T", " ")}</TableCell>
-                    <TableCell className="max-w-xs truncate">{absence.note ?? "—"}</TableCell>
-                    <TableCell className="text-right">
-                      <form action={deleteAbsence.bind(null, staff.id, absence.id)}>
-                        <Button type="submit" variant="ghost" size="sm" className="text-destructive">
-                          Eliminar
-                        </Button>
-                      </form>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {(absences ?? []).length === 0 && (
+          <Card>
+            <CardContent>
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={5} className="py-8 text-center text-neutral-500">
-                      Sin ausencias registradas.
-                    </TableCell>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Desde</TableHead>
+                    <TableHead>Hasta</TableHead>
+                    <TableHead>Nota</TableHead>
+                    <TableHead></TableHead>
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {(absences ?? []).map((absence) => (
+                    <TableRow key={absence.id}>
+                      <TableCell>{ABSENCE_TYPE_LABELS[absence.type] ?? absence.type}</TableCell>
+                      <TableCell className="tabular-nums">{utcIsoToLocalInput(absence.starts_at).replace("T", " ")}</TableCell>
+                      <TableCell className="tabular-nums">{utcIsoToLocalInput(absence.ends_at).replace("T", " ")}</TableCell>
+                      <TableCell className="max-w-xs truncate text-muted-foreground">{absence.note ?? "—"}</TableCell>
+                      <TableCell className="text-right">
+                        <form action={deleteAbsence.bind(null, staff.id, absence.id)}>
+                          <Button type="submit" variant="ghost" size="sm" className="text-destructive">
+                            Eliminar
+                          </Button>
+                        </form>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {(absences ?? []).length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                        Sin ausencias registradas.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="servicios" className="pt-4">

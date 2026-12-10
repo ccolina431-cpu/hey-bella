@@ -38,7 +38,7 @@ export default async function AgendaPage({
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
-        <p className="text-sm text-neutral-500">No hay ningún establecimiento activo configurado.</p>
+        <p className="text-sm text-muted-foreground">No hay ningún establecimiento activo configurado.</p>
       </div>
     );
   }
@@ -165,13 +165,13 @@ export default async function AgendaPage({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Agenda</h1>
-          <p className="text-sm text-neutral-500">{location.name}</p>
+          <p className="text-sm text-muted-foreground">{location.name}</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon-sm" nativeButton={false} render={<Link href={`/admin/agenda?date=${shiftDate(date, -1)}`} />}>
             <ChevronLeft className="size-4" />
           </Button>
-          <div className="w-44 text-center text-sm font-medium">
+          <div className="w-44 text-center text-sm font-medium capitalize">
             {WEEKDAYS[weekday].label}, {new Date(`${date}T00:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })}
           </div>
           <Button variant="outline" size="icon-sm" nativeButton={false} render={<Link href={`/admin/agenda?date=${shiftDate(date, 1)}`} />}>
@@ -186,7 +186,7 @@ export default async function AgendaPage({
       </div>
 
       {staff.length === 0 ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-muted-foreground">
           Este establecimiento todavía no tiene trabajadoras asignadas. Añádelas desde el módulo Equipo.
         </p>
       ) : (

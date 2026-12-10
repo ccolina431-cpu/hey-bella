@@ -40,6 +40,15 @@ function timeLabel(minutes: number): string {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+}
+
 export function AgendaGrid({
   locationId,
   timeZone,
@@ -88,15 +97,15 @@ export function AgendaGrid({
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+      <div className="overflow-x-auto rounded-xl bg-card ring-1 ring-foreground/10">
         <div className="flex min-w-max">
-          <div className="w-16 shrink-0 border-r border-neutral-200">
-            <div className="h-12 border-b border-neutral-200" />
+          <div className="w-16 shrink-0 border-r border-border">
+            <div className="h-12 border-b border-border" />
             <div className="relative" style={{ height: bodyHeight }}>
               {hourMarks.map((m) => (
                 <div
                   key={m}
-                  className="absolute right-2 -translate-y-1/2 text-xs text-neutral-400"
+                  className="absolute right-2 -translate-y-1/2 text-xs text-muted-foreground"
                   style={{ top: (m - gridStartMinutes) * PX_PER_MINUTE }}
                 >
                   {timeLabel(m)}
@@ -108,16 +117,21 @@ export function AgendaGrid({
           {staff.map((member) => {
             const memberAppointments = appointments.filter((a) => a.staffId === member.id);
             return (
-              <div key={member.id} className="w-56 shrink-0 border-r border-neutral-200 last:border-r-0">
-                <div className="flex h-12 items-center gap-2 border-b border-neutral-200 px-3">
-                  <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: member.calendarColor }} />
+              <div key={member.id} className="w-56 shrink-0 border-r border-border last:border-r-0">
+                <div className="flex h-12 items-center gap-2 border-b border-border px-3">
+                  <span
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+                    style={{ backgroundColor: member.calendarColor }}
+                  >
+                    {initials(member.displayName)}
+                  </span>
                   <span className="truncate text-sm font-medium">{member.displayName}</span>
                 </div>
                 <div
-                  className="relative cursor-pointer bg-[length:100%_72px] bg-repeat-y"
+                  className="relative cursor-pointer bg-[length:100%_72px] bg-repeat-y transition-colors hover:bg-muted/30"
                   style={{
                     height: bodyHeight,
-                    backgroundImage: "linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)",
+                    backgroundImage: "linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
                   }}
                   onClick={(e) => handleColumnClick(e, member.id)}
                 >
@@ -131,8 +145,10 @@ export function AgendaGrid({
                       <button
                         key={appt.appointmentServiceId}
                         type="button"
-                        className={`absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-2 py-1 text-left text-xs shadow-sm ${
-                          cancelled ? "border-neutral-300 bg-neutral-100 text-neutral-400 line-through" : "bg-white"
+                        className={`absolute inset-x-1 overflow-hidden rounded-md border-l-4 px-2 py-1 text-left text-xs shadow-sm transition-shadow hover:shadow-md ${
+                          cancelled
+                            ? "border-border bg-muted text-muted-foreground line-through"
+                            : "bg-card ring-1 ring-foreground/10"
                         }`}
                         style={{ top, height, borderLeftColor: cancelled ? undefined : member.calendarColor }}
                         onClick={(e) => {
@@ -141,7 +157,7 @@ export function AgendaGrid({
                         }}
                       >
                         <p className="truncate font-medium">{appt.customerName}</p>
-                        <p className="truncate text-neutral-500">{appt.serviceName}</p>
+                        <p className="truncate text-muted-foreground">{appt.serviceName}</p>
                       </button>
                     );
                   })}

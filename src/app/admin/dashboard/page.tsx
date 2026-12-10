@@ -1,3 +1,5 @@
+import { CalendarDays } from "lucide-react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/server";
@@ -41,7 +43,7 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Inicio</h1>
-        <p className="text-sm text-neutral-500">Resumen de la actividad de hoy.</p>
+        <p className="text-sm text-muted-foreground">Resumen de la actividad de hoy.</p>
       </div>
 
       {connectionError ? (
@@ -56,11 +58,12 @@ export default async function DashboardPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-neutral-500">Citas de hoy</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Citas de hoy</CardTitle>
+              <CalendarDays className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-semibold">{kpis?.appointmentsToday}</p>
+              <p className="text-3xl font-semibold tabular-nums">{kpis?.appointmentsToday}</p>
             </CardContent>
           </Card>
         </div>
