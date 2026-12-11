@@ -2,12 +2,17 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { normalizePhone } from "@/lib/phone";
 import { customerSchema } from "@/lib/validations/customer";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
 function blankToNull(value: string | undefined): string | null {
   return value && value.length > 0 ? value : null;
+}
+
+function blankPhoneToNull(value: string | undefined): string | null {
+  return value && value.length > 0 ? normalizePhone(value) : null;
 }
 
 export async function createCustomer(values: unknown): Promise<ActionResult> {
@@ -21,7 +26,7 @@ export async function createCustomer(values: unknown): Promise<ActionResult> {
   const { error } = await supabase.from("customers").insert({
     first_name: data.first_name,
     last_name: blankToNull(data.last_name),
-    phone: blankToNull(data.phone),
+    phone: blankPhoneToNull(data.phone),
     email: blankToNull(data.email),
     birth_date: blankToNull(data.birth_date),
     notes: blankToNull(data.notes),
@@ -50,7 +55,7 @@ export async function updateCustomer(id: string, values: unknown): Promise<Actio
     .update({
       first_name: data.first_name,
       last_name: blankToNull(data.last_name),
-      phone: blankToNull(data.phone),
+      phone: blankPhoneToNull(data.phone),
       email: blankToNull(data.email),
       birth_date: blankToNull(data.birth_date),
       notes: blankToNull(data.notes),

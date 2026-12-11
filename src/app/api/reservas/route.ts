@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/service-role";
 import { localToUtcIso } from "@/lib/timezone";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { normalizePhone, phoneMatchSuffix } from "@/lib/phone";
 import { publicBookingSchema } from "@/lib/validations/public-booking";
 
 const EXCLUSION_VIOLATION = "23P01";
@@ -109,12 +110,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ese horario ya no está disponible. Elige otro." }, { status: 409 });
   }
 
-  const { data: existingCustomers } = await supabase
-    .from("customers")
-    .select("id")
-    .eq("phone", data.customer.phone)
-    .is("deleted_at", null)
-    .limit(1);
+  const normalizedPhone = normalizePhone(data.customer.phone);
+  const phoneSuffix = phoneMatchSuffix(data.customer.phone);
+  const existingCustomerQuery = supabase.from("customers").select("id").is("deleted_at", null).limit(1);
+  const { data: existingCustomers } = await (phoneSuffix
+    ? existingCustomerQuery.like("phone", `%${phoneSuffix}`)
+    : existingCustomerQuery.eq("phone", normalizedPhone));
 
   let customerId = existingCustomers?.[0]?.id ?? null;
   if (!customerId) {
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
       .insert({
         first_name: data.customer.first_name,
         last_name: data.customer.last_name || null,
-        phone: data.customer.phone,
+        phone: normalizedPhone,
         email: data.customer.email || null,
         home_location_id: data.location_id,
       })
