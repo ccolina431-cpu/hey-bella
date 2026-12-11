@@ -14,7 +14,7 @@ export default async function ReservarLocationPage({
 
   const { data: location } = await supabase
     .from("locations")
-    .select("id, slug, name, address, timezone")
+    .select("id, slug, name, address, timezone, photos")
     .eq("slug", establecimiento)
     .eq("is_active", true)
     .maybeSingle();
@@ -26,7 +26,7 @@ export default async function ReservarLocationPage({
   // (nunca teléfono/email).
   const serviceRoleClient = createServiceRoleClient();
 
-  const [{ data: categories }, { data: services }, { data: locationServices }, { data: staffAtLocation }] =
+  const [{ data: categories }, { data: services }, { data: locationServices }, { data: staffAtLocation }, { data: reviewRows }] =
     await Promise.all([
       supabase.from("service_categories").select("id, name, display_order").order("display_order"),
       supabase
@@ -40,6 +40,14 @@ export default async function ReservarLocationPage({
         .eq("location_id", location.id)
         .eq("is_active", true),
       serviceRoleClient.from("staff_locations").select("staff_id").eq("location_id", location.id),
+      // Mismo motivo que staff: `customers`/`staff` no tienen lectura pública,
+      // así que resolvemos nombre de clienta/trabajadora vía service role,
+      // solo con el nombre de pila y el nombre visible (nunca contacto).
+      serviceRoleClient
+        .from("reviews")
+        .select("id, rating, comment, created_at, customer:customer_id(first_name), staff:staff_id(display_name)")
+        .eq("location_id", location.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const staffIds = (staffAtLocation ?? []).map((r) => r.staff_id);
@@ -73,6 +81,23 @@ export default async function ReservarLocationPage({
     }))
     .filter((c) => c.services.length > 0);
 
+  type ReviewRow = {
+    id: string;
+    rating: number;
+    comment: string | null;
+    created_at: string;
+    customer: { first_name: string } | null;
+    staff: { display_name: string } | null;
+  };
+  const reviews = ((reviewRows ?? []) as unknown as ReviewRow[]).map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    comment: r.comment,
+    createdAt: r.created_at,
+    customerFirstName: r.customer?.first_name ?? "",
+    staffName: r.staff?.display_name ?? null,
+  }));
+
   return (
     <EstablishmentPage
       locationId={location.id}
@@ -81,6 +106,8 @@ export default async function ReservarLocationPage({
       timeZone={location.timezone}
       categories={categoriesWithServices}
       staff={staffRows ?? []}
+      photos={Array.isArray(location.photos) ? (location.photos as string[]) : []}
+      reviews={reviews}
     />
   );
 }

@@ -1,7 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/reservar", "/login", "/auth", "/api/availability", "/api/reservas"];
+const PUBLIC_PREFIXES = [
+  "/reservar",
+  "/resenas",
+  "/login",
+  "/auth",
+  "/api/availability",
+  "/api/reservas",
+  "/api/resenas",
+];
 
 function isPublicPath(pathname: string) {
   return (

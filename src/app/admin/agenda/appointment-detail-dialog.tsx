@@ -48,6 +48,7 @@ export function AppointmentDetailDialog({
   const [mode, setMode] = useState<"view" | "move" | "cancel">("view");
   const [submitting, setSubmitting] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [now] = useState(() => Date.now());
   const router = useRouter();
 
   const form = useForm<MoveAppointmentFormValues>({
@@ -60,6 +61,13 @@ export function AppointmentDetailDialog({
   });
 
   const isCancelled = appointment.status === "cancelled";
+  const hasHappened = new Date(appointment.endsAt).getTime() < now;
+
+  async function handleCopyReviewLink() {
+    const url = `${window.location.origin}/resenas/${appointment.appointmentId}`;
+    await navigator.clipboard.writeText(url);
+    toast.success("Enlace de reseña copiado.");
+  }
 
   async function onMoveSubmit(values: MoveAppointmentFormValues) {
     setSubmitting(true);
@@ -116,6 +124,11 @@ export function AppointmentDetailDialog({
                 {isCancelled ? "Cancelada" : appointment.status}
               </p>
             </div>
+            {!isCancelled && hasHappened && (
+              <Button type="button" variant="outline" className="w-full" onClick={handleCopyReviewLink}>
+                Copiar enlace de reseña
+              </Button>
+            )}
             {!isCancelled && (
               <DialogFooter className="gap-2 sm:gap-2">
                 <Button type="button" variant="outline" className="text-destructive" onClick={() => setMode("cancel")}>

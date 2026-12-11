@@ -165,6 +165,26 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["staff_services"]["Row"]>;
         Relationships: [];
       };
+      reviews: {
+        Row: {
+          id: string;
+          appointment_id: string;
+          location_id: string;
+          customer_id: string;
+          staff_id: string | null;
+          rating: number;
+          comment: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["reviews"]["Row"]> & {
+          appointment_id: string;
+          location_id: string;
+          customer_id: string;
+          rating: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["reviews"]["Row"]>;
+        Relationships: [];
+      };
       customers: {
         Row: {
           id: string;
