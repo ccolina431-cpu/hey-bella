@@ -203,14 +203,14 @@ export function EstablishmentPage({
               <p className="text-sm text-muted-foreground">No hay servicios disponibles para reservar ahora mismo.</p>
             ) : (
               <div className="space-y-6">
-                <div className="flex flex-wrap gap-2">
+                <div className="flex gap-2 overflow-x-auto pb-1">
                   {categories.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       onClick={() => setActiveCategoryId(c.id)}
                       className={cn(
-                        "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                        "shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
                         activeCategory?.id === c.id
                           ? "border-primary bg-primary text-primary-foreground"
                           : "border-border bg-card hover:bg-muted/40",

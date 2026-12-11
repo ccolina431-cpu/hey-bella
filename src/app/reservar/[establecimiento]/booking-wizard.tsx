@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Loader2, CalendarCheck, ChevronLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,10 @@ function formatFullDate(iso: string, timeZone: string): string {
   });
 }
 
+function capitalizeFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function formatDuration(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
   const h = Math.floor(minutes / 60);
@@ -72,7 +76,7 @@ export function BookingWizard({
 }) {
   const [renderedAt] = useState(() => Date.now());
   const [step, setStep] = useState<Step>("datetime");
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useState<string | null>(() => nextDays(1, timeZone)[0]?.date ?? null);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotsError, setSlotsError] = useState<string | null>(null);
@@ -94,6 +98,12 @@ export function BookingWizard({
   } | null>(null);
 
   const days = useMemo(() => nextDays(14, timeZone), [timeZone]);
+
+  useEffect(() => {
+    if (date) loadSlots(date);
+    // Solo al montar: `date` ya arranca con el primer día por defecto.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const slotsByTime = useMemo(() => {
     const map = new Map<string, Slot[]>();
@@ -233,6 +243,8 @@ export function BookingWizard({
                   </button>
                 ))}
               </div>
+
+              {!date && <p className="text-sm text-muted-foreground">Elige un día para ver las horas disponibles.</p>}
 
               {date && (
                 <div>
@@ -379,7 +391,7 @@ export function BookingWizard({
               <p className="font-medium">{service.name}</p>
               <p className="text-sm text-muted-foreground">{formatDuration(service.durationMinutes)}</p>
               {date && selectedTime && (
-                <p className="mt-2 text-sm text-muted-foreground capitalize">{formatFullDate(selectedTime, timeZone)}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{capitalizeFirst(formatFullDate(selectedTime, timeZone))}</p>
               )}
             </div>
             <div className="flex items-center justify-between border-t border-border pt-4 font-semibold">

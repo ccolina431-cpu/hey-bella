@@ -65,6 +65,8 @@ Ambos bugs de login (grants + recursión RLS) se diagnosticaron con llamadas RES
 
 ## Decisiones registradas
 
+- Bug real encontrado y corregido en `globals.css`: `--font-sans` estaba definida como `var(--font-sans)` (referencia circular), así que la tipografía Geist Sans nunca llegaba a aplicarse y toda la app (panel y portal) se renderizaba con la fuente serif por defecto del navegador. Afectaba a toda la plataforma, no solo al portal. Corregido apuntando a `var(--font-geist-sans)`; verificado en el portal público y en la pantalla de login.
+- Repaso de UX/UI del portal público a petición del usuario: categorías de servicio pasaron de ajustarse en varias filas a una sola fila con scroll horizontal (antes ocupaban media pantalla antes de llegar a los servicios); el asistente de reserva preselecciona automáticamente el primer día con hueco en vez de dejar la pantalla en blanco hasta que la clienta elige una fecha; se añadió un aviso mientras no hay fecha elegida; se corrigió que la fecha completa ("Viernes, 11 De Diciembre...") capitalizaba también preposiciones por usar `capitalize` de CSS en vez de capitalizar solo la primera letra.
 - Clienta final no tiene fila en `profiles`/`auth.users`; vive en `customers` y reserva sin cuenta (ver DATABASE.md).
 - `cacheComponents` de Next 16 se desactivó: el panel es inherentemente dinámico (sesión, permisos) y esa función no aporta valor aquí; habría exigido envolver cada página en Suspense sin beneficio real.
 - Convención `middleware.ts` (no `proxy.ts`): Next 16.5 avisa que está en desuso, pero sigue siendo soportada; se deja así para no introducir riesgo sin necesidad — revisar cuando Next publique la migración estable.
