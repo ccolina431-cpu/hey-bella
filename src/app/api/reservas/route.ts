@@ -58,6 +58,9 @@ export async function POST(request: NextRequest) {
   }
 
   const startsAt = localToUtcIso(`${data.date}T${data.time}`, location.timezone);
+  if (new Date(startsAt).getTime() <= Date.now()) {
+    return NextResponse.json({ error: "No se puede reservar una hora que ya ha pasado." }, { status: 400 });
+  }
   const blockMinutes = service.duration_minutes + service.prep_minutes + service.cleanup_minutes;
   const endsAt = new Date(new Date(startsAt).getTime() + blockMinutes * 60000).toISOString();
 
