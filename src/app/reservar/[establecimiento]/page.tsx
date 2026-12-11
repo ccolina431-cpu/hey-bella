@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
-import { BookingWizard } from "./booking-wizard";
+import { createServiceRoleClient } from "@/lib/supabase/service-role";
+import { EstablishmentPage } from "./establishment-page";
 
 export default async function ReservarLocationPage({
   params,
@@ -20,19 +21,37 @@ export default async function ReservarLocationPage({
 
   if (!location) notFound();
 
-  const [{ data: categories }, { data: services }, { data: locationServices }] = await Promise.all([
-    supabase.from("service_categories").select("id, name, display_order").order("display_order"),
-    supabase
-      .from("services")
-      .select("id, category_id, name, description, duration_minutes")
-      .eq("is_active", true)
-      .order("name"),
-    supabase
-      .from("location_services")
-      .select("service_id, price")
-      .eq("location_id", location.id)
-      .eq("is_active", true),
-  ]);
+  // `staff`/`staff_locations` no tienen lectura pública (RLS): se consultan vía
+  // service role, igual que /api/availability, y solo con columnas no sensibles
+  // (nunca teléfono/email).
+  const serviceRoleClient = createServiceRoleClient();
+
+  const [{ data: categories }, { data: services }, { data: locationServices }, { data: staffAtLocation }] =
+    await Promise.all([
+      supabase.from("service_categories").select("id, name, display_order").order("display_order"),
+      supabase
+        .from("services")
+        .select("id, category_id, name, description, duration_minutes")
+        .eq("is_active", true)
+        .order("name"),
+      supabase
+        .from("location_services")
+        .select("service_id, price")
+        .eq("location_id", location.id)
+        .eq("is_active", true),
+      serviceRoleClient.from("staff_locations").select("staff_id").eq("location_id", location.id),
+    ]);
+
+  const staffIds = (staffAtLocation ?? []).map((r) => r.staff_id);
+  const { data: staffRows } =
+    staffIds.length > 0
+      ? await serviceRoleClient
+          .from("staff")
+          .select("id, display_name, calendar_color")
+          .in("id", staffIds)
+          .eq("is_active", true)
+          .order("display_name")
+      : { data: [] };
 
   const priceByService = new Map((locationServices ?? []).map((ls) => [ls.service_id, ls.price]));
   const offeredServices = (services ?? [])
@@ -55,17 +74,13 @@ export default async function ReservarLocationPage({
     .filter((c) => c.services.length > 0);
 
   return (
-    <div className="mx-auto min-h-screen max-w-2xl px-6 py-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight">{location.name}</h1>
-        {location.address && <p className="text-sm text-muted-foreground">{location.address}</p>}
-      </div>
-      <BookingWizard
-        locationId={location.id}
-        locationName={location.name}
-        timeZone={location.timezone}
-        categories={categoriesWithServices}
-      />
-    </div>
+    <EstablishmentPage
+      locationId={location.id}
+      locationName={location.name}
+      locationAddress={location.address}
+      timeZone={location.timezone}
+      categories={categoriesWithServices}
+      staff={staffRows ?? []}
+    />
   );
 }
