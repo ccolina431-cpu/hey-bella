@@ -88,6 +88,13 @@ Ver [DATABASE.md](./DATABASE.md#reservas-sin-dobles-reservas) para el detalle de
 - Zona horaria configurable por establecimiento, `Europe/Madrid` por defecto; la conversión a hora local (con cambios de horario de verano/invierno) ocurre en la capa de presentación y en el cálculo de disponibilidad, usando una librería con soporte IANA (no offsets fijos).
 - Idioma es-ES, moneda EUR, formato de fecha DD/MM/AAAA, reloj de 24h, prefijo telefónico +34.
 
+## Despliegue
+
+- Desplegado en Railway (proyecto `heybella`, servicio `heybella-web`), autorizado explícitamente por el usuario. URL pública: `https://heybella-web-production.up.railway.app`.
+- Apunta al mismo proyecto Supabase real (`hnugdertbbbkutlwyhcj`) que el entorno de desarrollo local — no hay entorno de staging separado todavía.
+- Variables de entorno (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_DEFAULT_TIMEZONE`) configuradas directamente en Railway, nunca en el repositorio.
+- Desplegado con `railway up` (subida directa del directorio local, respetando `.gitignore`). El repositorio no tiene remoto en GitHub todavía, así que no hay despliegue automático al hacer commit — cada cambio requiere repetir `railway up` manualmente hasta que se conecte un repositorio.
+
 ## Integraciones externas (estado)
 
 Todas estas integraciones se dejan con interfaz y cola de trabajo preparadas, pero **inactivas y claramente marcadas como tales** hasta tener credenciales reales (ver `.env.example` y PROGRESS.md):
